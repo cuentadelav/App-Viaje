@@ -4,7 +4,7 @@
     {
       "name": "vista-previa",
       "runtimeExecutable": "npm",
-      "runtimeArgs": ["run", "preview", "--", "--port", "4173", "--strictPort", "--base", "/viaje-app/"],
+      "runtimeArgs": ["run", "preview", "--", "--port", "4173", "--strictPort"],
       "port": 4173
     }
   ]

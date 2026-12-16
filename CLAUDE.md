@@ -30,7 +30,7 @@ npm run build                 # build de producción
 npm run publicar              # datos + cifrar + verificar-privacidad + commit + push (GitHub Actions publica en Pages)
 ```
 
-- Vista previa local con la ruta de GitHub Pages: `VITE_BASE=/viaje-app/` al compilar y `npm run preview -- --base /viaje-app/` (config en `.claude/launch.json`). En Windows compila desde **PowerShell**: Git Bash convierte `/viaje-app/` en una ruta de disco.
+- La app usa rutas relativas (`base: './'` en `vite.config.ts`): funciona igual en local, en GitHub Pages y si se renombra el repositorio. No uses rutas que empiecen con `/` para archivos propios; usa `import.meta.env.BASE_URL`.
 
 ## Flujo de datos
 1. La **fuente de verdad** es el Excel del itinerario (hojas: Itinerario, Resumen por día, Reservas pendientes). La app no edita el itinerario.

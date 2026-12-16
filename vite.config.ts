@@ -3,8 +3,9 @@ import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import { VitePWA } from 'vite-plugin-pwa'
 
-// En GitHub Actions VITE_BASE = "/<nombre-del-repo>/"; en local, "/".
-const base = process.env.VITE_BASE ?? '/'
+// Rutas relativas: la app funciona en cualquier carpeta (por ejemplo, si se renombra el repositorio).
+// La navegación usa # (HashRouter), así que la página siempre es index.html de la raíz de la app.
+const base = process.env.VITE_BASE ?? './'
 
 export default defineConfig({
   base,
