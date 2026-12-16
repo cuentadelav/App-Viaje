@@ -1,0 +1,38 @@
+{
+  "name": "viaje-app",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "PWA offline para usar durante un viaje. Los datos se publican cifrados.",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit -p . && vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit -p .",
+    "test": "vitest run",
+    "cifrar": "tsx scripts/cifrar.ts",
+    "verificar-privacidad": "tsx scripts/verificar-privacidad.ts",
+    "iconos": "python scripts/iconos.py",
+    "generar-clave": "tsx scripts/generar-clave.ts"
+  },
+  "dependencies": {
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-router-dom": "^7.18.8"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "tsx": "^4.23.16",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.4",
+    "vite-plugin-pwa": "^2.0.0",
+    "vitest": "^5.1.2",
+    "workbox-window": "^7.4.1"
+  }
+}
