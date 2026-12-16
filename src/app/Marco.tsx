@@ -1,11 +1,11 @@
 import { NavLink, Navigate, Route, Routes } from 'react-router-dom'
-import type { Viaje } from '../lib/viaje'
+import type { DatosPublicados } from '../lib/modelo'
 import { Hoy } from '../paginas/Hoy'
 import { Mas } from '../paginas/Mas'
 import { Proximamente } from '../paginas/Proximamente'
 
 interface Props {
-  viaje: Viaje
+  viaje: DatosPublicados
   alOlvidarClave: () => void
 }
 

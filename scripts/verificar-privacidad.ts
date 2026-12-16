@@ -12,7 +12,12 @@ const git = (...args: string[]) =>
     .map((l) => l.trim())
     .filter(Boolean)
 
-const rastreados = new Set([...git('ls-files'), ...git('diff', '--cached', '--name-only')])
+// Rastreados, preparados para commit y nuevos sin ignorar (lo que entraría con "git add .").
+const rastreados = new Set([
+  ...git('ls-files'),
+  ...git('diff', '--cached', '--name-only'),
+  ...git('ls-files', '--others', '--exclude-standard'),
+])
 const archivos = [...rastreados].filter((a) => existsSync(a))
 const problemas: string[] = []
 

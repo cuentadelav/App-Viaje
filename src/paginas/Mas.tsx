@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react'
 import { borrarLlave } from '../lib/llavero'
-import type { Viaje } from '../lib/viaje'
+import type { DatosPublicados } from '../lib/modelo'
 
 interface Props {
-  viaje: Viaje
+  viaje: DatosPublicados
   alOlvidarClave: () => void
 }
 

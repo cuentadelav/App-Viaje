@@ -16,23 +16,30 @@
     "cifrar": "tsx scripts/cifrar.ts",
     "verificar-privacidad": "tsx scripts/verificar-privacidad.ts",
     "iconos": "python scripts/iconos.py",
-    "generar-clave": "tsx scripts/generar-clave.ts"
+    "generar-clave": "tsx scripts/generar-clave.ts",
+    "datos": "tsx scripts/build-datos.ts",
+    "respaldo": "tsx scripts/respaldo.ts",
+    "publicar": "tsx scripts/publicar.ts",
+    "agregar-ids": "python scripts/agregar-ids.py"
   },
   "dependencies": {
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "react-router-dom": "^7.18.8"
+    "react-router-dom": "^7.18.8",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@types/node": "^26.6.12",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.1",
+    "exceljs": "^4.4.0",
     "tsx": "^4.23.16",
     "typescript": "^7.0.2",
     "vite": "^8.4.4",
     "vite-plugin-pwa": "^2.0.0",
     "vitest": "^5.1.2",
-    "workbox-window": "^7.4.1"
+    "workbox-window": "^7.4.1",
+    "yaml": "^2.9.1"
   }
 }

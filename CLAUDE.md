@@ -27,8 +27,13 @@ npm run verificar-privacidad  # falla si hay archivos privados rastreados por gi
 npm test                      # Vitest
 npm run e2e                   # Playwright (incluye recorrido offline)
 npm run build                 # build de producción
-npm run publicar              # datos + cifrar + verificar-privacidad + commit + push (GitHub Actions publica en Pages)
+npm run publicar              # datos + cifrar + respaldo + verificar-privacidad + commit + push (GitHub Actions publica en Pages)
+npm run generar-clave         # crea VIAJE_CLAVE al azar en .env.local sin mostrarla (no reemplaza una existente)
+npm run agregar-ids           # escribe en el Excel los IDs que faltan (después de npm run datos; Excel cerrado; hace respaldo)
 ```
+
+- `npm run datos` deja en `datos/generado/` (privado): `viaje.json`, `reporte.md` (errores, avisos, IDs faltantes, datos por validar) e `ids-sugeridos.json`.
+- Para probar con datos reales sin la clave del usuario: cifra con una clave de prueba **solo dentro de `dist/`** (`VIAJE_CLAVE=… npx tsx scripts/cifrar.ts --salida dist/data/viaje.enc`). Si el navegador ya tenía la app, borra su service worker y cachés: si no, sigue sirviendo el `.enc` anterior.
 
 - La app usa rutas relativas (`base: './'` en `vite.config.ts`): funciona igual en local, en GitHub Pages y si se renombra el repositorio. No uses rutas que empiecen con `/` para archivos propios; usa `import.meta.env.BASE_URL`.
 
@@ -38,7 +43,7 @@ npm run publicar              # datos + cifrar + verificar-privacidad + commit +
 3. `datos/*.yaml` agrega lo que el Excel no tiene: lugares (coordenadas, nombre en japonés), estaciones y salidas, tramos de traslados, restaurantes, hoteles. Todo se valida con **zod**.
 4. Dato no confirmado en fuente oficial → `verificado: false`. La app lo muestra como "por verificar". No inventes salidas, horarios ni direcciones.
 5. Ignora la columna "Qué cambia vs. pestaña Itinerario" (es de trabajo interno).
-6. Antes de modificar el Excel, haz una copia con fecha (`Itinerario_..._respaldo_AAAAMMDD.xlsx`) y avisa al usuario.
+6. Antes de modificar el Excel, comprueba que esté cerrado, haz una copia con fecha (`<nombre>_respaldo_AAAAMMDD.xlsx`) y avisa al usuario. Modifícalo con openpyxl (Python), no con exceljs, y compara después las celdas con el respaldo.
 7. `catalogo/lineas.yaml` (colores y códigos de líneas de metro/tren) es información general y sí es público.
 
 ## Convenciones

@@ -1,11 +1,11 @@
 import { useState, type FormEvent } from 'react'
 import { ErrorCifrado } from '../lib/cripto'
 import { desbloquear } from '../lib/datos'
-import type { Viaje } from '../lib/viaje'
+import type { DatosPublicados } from '../lib/modelo'
 
 interface Props {
   archivo: Uint8Array
-  alAbrir: (viaje: Viaje) => void
+  alAbrir: (viaje: DatosPublicados) => void
 }
 
 export function PantallaClave({ archivo, alAbrir }: Props) {

@@ -6,6 +6,7 @@ export const PATRONES_PROHIBIDOS: { patron: RegExp; motivo: string }[] = [
   { patron: /(^|\/)~\$/, motivo: 'archivo temporal de Office' },
   { patron: /^datos\//, motivo: 'carpeta privada datos/' },
   { patron: /^privado\//, motivo: 'carpeta privada privado/' },
+  { patron: /^restaurado\//, motivo: 'archivos restaurados del respaldo' },
   { patron: /^(SPEC|PLAN)\.md$/i, motivo: 'documento privado del viaje' },
   { patron: /(^|\/)\.env(?!\.example$)/, motivo: 'archivo con la frase secreta' },
   { patron: /^public\/data\/(?!.*\.enc$)/, motivo: 'en public/data solo puede haber archivos .enc' },

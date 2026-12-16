@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { cargarDatos, type EstadoDatos } from '../lib/datos'
-import type { Viaje } from '../lib/viaje'
+import type { DatosPublicados } from '../lib/modelo'
 import { PantallaClave } from './PantallaClave'
 import { Marco } from './Marco'
 
@@ -33,7 +33,7 @@ export function App() {
       return (
         <PantallaClave
           archivo={estado.archivo}
-          alAbrir={(viaje: Viaje) => setEstado({ tipo: 'listo', viaje })}
+          alAbrir={(viaje: DatosPublicados) => setEstado({ tipo: 'listo', viaje })}
         />
       )
     case 'listo':
