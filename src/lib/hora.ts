@@ -52,3 +52,14 @@ export function etapaDelViaje(inicio: string, fin: string, hoy: string): EtapaVi
   if (hoy > fin) return { etapa: 'despues' }
   return { etapa: 'durante', dia: diasEntre(inicio, hoy) + 1, total: diasEntre(inicio, fin) + 1 }
 }
+
+/** Instante de una fecha y hora de Japón ("AAAA-MM-DDTHH:MM"; sin hora = 00:00). */
+export function instanteJapon(fechaHora: string): Date {
+  const [f, h = '00:00'] = fechaHora.split('T')
+  return new Date(`${f}T${h}:00+09:00`)
+}
+
+/** "sáb 2 ene, 10:00" de un instante, en una zona horaria. */
+export function fechaHoraCorta(instante: Date, zona = ZONA_JAPON): string {
+  return `${fechaCorta(fechaEn(instante, zona))}, ${horaEn(instante, zona)}`
+}

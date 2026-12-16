@@ -61,6 +61,16 @@ export const Dia = z.object({
 })
 export type Dia = z.infer<typeof Dia>
 
+/** Fecha (AAAA-MM-DD) o fecha y hora (AAAA-MM-DDTHH:MM), en hora de Japón. */
+const fechaHora = z.string().regex(/^\d{4}-\d{2}-\d{2}(T\d{2}:\d{2})?$/, 'AAAA-MM-DD o AAAA-MM-DDTHH:MM')
+
+export const Enlace = z.object({
+  url: z.string().url(),
+  /** false si la web no respondió a la comprobación automática. */
+  verificado: z.boolean(),
+})
+export type Enlace = z.infer<typeof Enlace>
+
 export const Reserva = z.object({
   id: z.string().min(1),
   fechaUso: fecha,
@@ -72,8 +82,40 @@ export const Reserva = z.object({
   estado: z.enum(['pendiente', 'por-confirmar', 'confirmado', 'otro']),
   fechaLimite: fecha.optional(),
   notaFecha: z.string(),
+  /** Dónde reservar (de datos/reservas.yaml). */
+  enlace: Enlace.optional(),
+  /** Cuándo abre la venta, en hora de Japón (de datos/reservas.yaml). */
+  apertura: fechaHora.optional(),
 })
 export type Reserva = z.infer<typeof Reserva>
+
+export const Hotel = z.object({
+  id: z.string().min(1),
+  nombre: z.string().min(1),
+  nombreJa: z.string().optional(),
+  direccion: z.string().optional(),
+  direccionJa: z.string().optional(),
+  telefono: z.string().optional(),
+  checkIn: hora.optional(),
+  checkOut: hora.optional(),
+  /** true si los datos se confirmaron en la web oficial del hotel. */
+  verificado: z.boolean(),
+  fuente: z.string().optional(),
+  accesos: z.array(z.string()).default([]),
+  servicios: z.array(z.string()).default([]),
+})
+export type Hotel = z.infer<typeof Hotel>
+
+export const Estancia = z.object({
+  hotel: z.string().min(1),
+  /** Noche de llegada (check-in). */
+  desde: fecha,
+  /** Día de salida (check-out). */
+  hasta: fecha,
+  /** ID de la reserva relacionada en "Reservas pendientes". */
+  reserva: z.string().optional(),
+})
+export type Estancia = z.infer<typeof Estancia>
 
 export const Viaje = z.object({
   version: z.literal(VERSION_DATOS),
@@ -85,6 +127,8 @@ export const Viaje = z.object({
   notasGenerales: z.array(z.string()),
   dias: z.array(Dia).min(1),
   reservas: z.array(Reserva),
+  hoteles: z.array(Hotel).default([]),
+  estancias: z.array(Estancia).default([]),
 })
 export type Viaje = z.infer<typeof Viaje>
 
@@ -108,4 +152,13 @@ export function esDemo(d: DatosPublicados): d is ViajeDemo {
 /** Todas las actividades del viaje, en orden. */
 export function todasLasActividades(v: Viaje): Actividad[] {
   return v.dias.flatMap((d) => d.actividades)
+}
+
+/** Estancia que cubre la noche de una fecha (check-in ≤ fecha < check-out). */
+export function estanciaDeLaNoche(v: Viaje, fecha: string): Estancia | undefined {
+  return v.estancias.find((e) => e.desde <= fecha && fecha < e.hasta)
+}
+
+export function hotelPorId(v: Viaje, id: string): Hotel | undefined {
+  return v.hoteles.find((h) => h.id === id)
 }

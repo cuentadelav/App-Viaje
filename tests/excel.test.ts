@@ -80,3 +80,60 @@ describe('lectura del Excel y armado del viaje', () => {
     expect(reporte.avisos.some((a) => a.includes('ya pasó'))).toBe(true)
   })
 })
+
+describe('complementos de datos/*.yaml (hoteles, estancias, enlaces)', () => {
+  const hotel = { id: 'posada', nombre: 'Posada Inventada', verificado: false, accesos: [], servicios: [] }
+
+  it('agrega enlaces, apertura, hoteles y estancias; avisa lo que no cuadra', async () => {
+    const { viaje, reporte } = construirViaje(await leerLibro(libroDePrueba()), {
+      titulo: 'P',
+      hoy: '2030-01-15',
+      extra: {
+        hoteles: [hotel],
+        estancias: [{ hotel: 'posada', desde: '2030-05-07', hasta: '2030-05-08', reserva: 'R02' }],
+        reservas: {
+          R01: { enlace: { url: 'https://museo.example/entradas', verificado: false }, apertura: '2030-04-01T10:00' },
+          R99: { enlace: { url: 'https://otro.example', verificado: true } },
+        },
+      },
+    })
+    expect(reporte.errores).toEqual([])
+    expect(reporte.avisos).toContain('reservas.yaml: la reserva R99 no existe en el Excel.')
+    expect(reporte.avisos.filter((a) => a.startsWith('Noche'))).toEqual([])
+    expect(reporte.porValidar).toEqual(
+      expect.arrayContaining([expect.stringContaining('R01: enlace sin comprobar'), expect.stringContaining('Posada Inventada')]),
+    )
+    const museo = viaje!.reservas.find((r) => r.id === 'R01')!
+    expect(museo).toMatchObject({ apertura: '2030-04-01T10:00', enlace: { verificado: false } })
+    expect(viaje!.hoteles).toHaveLength(1)
+    expect(viaje!.estancias).toEqual([{ hotel: 'posada', desde: '2030-05-07', hasta: '2030-05-08', reserva: 'R02' }])
+  })
+
+  it('error si una estancia usa un hotel desconocido o se superpone', async () => {
+    const { viaje, reporte } = construirViaje(await leerLibro(libroDePrueba()), {
+      titulo: 'P',
+      hoy: '2030-01-15',
+      extra: {
+        hoteles: [hotel],
+        estancias: [
+          { hotel: 'posada', desde: '2030-05-06', hasta: '2030-05-08' },
+          { hotel: 'otro', desde: '2030-05-07', hasta: '2030-05-09' },
+        ],
+        reservas: {},
+      },
+    })
+    expect(viaje).toBeUndefined()
+    expect(reporte.errores).toEqual(
+      expect.arrayContaining([expect.stringContaining('hotel desconocido (otro)'), expect.stringContaining('se superponen')]),
+    )
+  })
+
+  it('avisa noches sin hotel', async () => {
+    const { reporte } = construirViaje(await leerLibro(libroDePrueba()), {
+      titulo: 'P',
+      hoy: '2030-01-15',
+      extra: { hoteles: [hotel], estancias: [{ hotel: 'posada', desde: '2030-05-08', hasta: '2030-05-09' }], reservas: {} },
+    })
+    expect(reporte.avisos).toContain('Noche del 2030-05-07: sin hotel en hoteles.yaml.')
+  })
+})

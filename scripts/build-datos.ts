@@ -3,6 +3,7 @@
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { construirViaje, reporteMarkdown } from './lib/construir'
 import { buscarExcel, hoyEnJapon, leerConfig } from './lib/config'
+import { leerEnriquecimiento } from './lib/enriquecer'
 import { leerExcel } from './lib/excel'
 
 const SALIDA = 'datos/generado'
@@ -11,7 +12,11 @@ async function main() {
   const config = leerConfig()
   const excel = buscarExcel(config)
   const lectura = await leerExcel(excel)
-  const { viaje, reporte } = construirViaje(lectura, { titulo: config.titulo, hoy: hoyEnJapon() })
+  const { viaje, reporte } = construirViaje(lectura, {
+    titulo: config.titulo,
+    hoy: hoyEnJapon(),
+    extra: leerEnriquecimiento(),
+  })
 
   mkdirSync(SALIDA, { recursive: true })
   writeFileSync(`${SALIDA}/reporte.md`, reporteMarkdown(reporte), 'utf8')
@@ -20,6 +25,7 @@ async function main() {
   const s = reporte.resumen
   console.log(`Excel: ${excel}`)
   console.log(`Días ${s.dias} · actividades ${s.actividades} (alternativas ${s.alternativas}, traslados ${s.traslados}, comidas ${s.comidas}) · reservas ${s.reservas}`)
+  if (viaje) console.log(`Hoteles ${viaje.hoteles.length} · estancias ${viaje.estancias.length} · reservas con enlace ${viaje.reservas.filter((r) => r.enlace).length}`)
   console.log(`Errores ${reporte.errores.length} · avisos ${reporte.avisos.length} · IDs faltantes ${reporte.idsSugeridos.length} · por validar ${reporte.porValidar.length}`)
   for (const e of reporte.errores) console.log(`  ERROR: ${e}`)
   for (const a of reporte.avisos) console.log(`  aviso: ${a}`)

@@ -1,4 +1,5 @@
 // Arma viaje.json a partir de la lectura del Excel y produce el reporte de validación.
+import { SIN_ENRIQUECIMIENTO, type Enriquecimiento } from './enriquecer'
 import {
   Viaje,
   VERSION_DATOS,
@@ -41,6 +42,8 @@ export interface Opciones {
   /** Fecha de hoy (AAAA-MM-DD, hora de Japón) para avisar de reservas vencidas. */
   hoy: string
   generado?: string
+  /** Complementos de datos/*.yaml (hoteles, estancias, enlaces de reserva). */
+  extra?: Enriquecimiento
 }
 
 const t = (f: Fila, col: string) => f.celdas[col]?.texto ?? ''
@@ -210,6 +213,39 @@ export function construirViaje(lectura: LecturaExcel, opciones: Opciones): { via
     if (reserva.estado === 'otro') avisos.push(`Reserva ${id}: estado no reconocido "${estadoTexto}".`)
     reservas.push(reserva)
   }
+  // ---- Complementos (datos/*.yaml) ----
+  const extra = opciones.extra ?? SIN_ENRIQUECIMIENTO
+  for (const [id, c] of Object.entries(extra.reservas)) {
+    const r = reservas.find((x) => x.id === id)
+    if (!r) {
+      avisos.push(`reservas.yaml: la reserva ${id} no existe en el Excel.`)
+      continue
+    }
+    if (c.enlace) r.enlace = c.enlace
+    if (c.apertura) r.apertura = c.apertura
+    if (c.enlace && !c.enlace.verificado) porValidar.push(`Reserva ${id}: enlace sin comprobar (${c.enlace.url}).`)
+  }
+  const idsHotel = new Set<string>()
+  for (const h of extra.hoteles) {
+    if (idsHotel.has(h.id)) errores.push(`hoteles.yaml: el hotel ${h.id} está repetido.`)
+    idsHotel.add(h.id)
+    if (!h.verificado) porValidar.push(`Hotel ${h.nombre}: datos sin confirmar en la web oficial.`)
+  }
+  const estancias = [...extra.estancias].sort((a, b) => a.desde.localeCompare(b.desde))
+  estancias.forEach((e, i) => {
+    if (!idsHotel.has(e.hotel)) errores.push(`hoteles.yaml: la estancia ${e.desde} usa un hotel desconocido (${e.hotel}).`)
+    if (e.hasta <= e.desde) errores.push(`hoteles.yaml: la estancia ${e.desde}–${e.hasta} termina antes de empezar.`)
+    if (e.reserva && !reservas.some((r) => r.id === e.reserva)) avisos.push(`hoteles.yaml: la estancia ${e.desde} cita la reserva ${e.reserva}, que no existe.`)
+    const sig = estancias[i + 1]
+    if (sig && sig.desde < e.hasta) errores.push(`hoteles.yaml: las estancias ${e.desde} y ${sig.desde} se superponen.`)
+  })
+  if (estancias.length && dias.length) {
+    // Toda noche del viaje (salvo la del último día) debería tener hotel.
+    for (const d of dias.slice(0, -1)) {
+      if (!estancias.some((e) => e.desde <= d.fecha && d.fecha < e.hasta)) avisos.push(`Noche del ${d.fecha}: sin hotel en hoteles.yaml.`)
+    }
+  }
+
   reservas.sort((a, b) => (a.fechaLimite ?? '9999').localeCompare(b.fechaLimite ?? '9999') || a.id.localeCompare(b.id))
 
   // ---- Armar y validar ----
@@ -243,6 +279,8 @@ export function construirViaje(lectura: LecturaExcel, opciones: Opciones): { via
     notasGenerales: itinerario.cabecera,
     dias,
     reservas,
+    hoteles: extra.hoteles,
+    estancias,
   }
   const validado = Viaje.safeParse(candidato)
   if (!validado.success) {

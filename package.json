@@ -23,6 +23,7 @@
     "agregar-ids": "python scripts/agregar-ids.py"
   },
   "dependencies": {
+    "@fontsource/shippori-mincho": "^5.3.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "react-router-dom": "^7.18.8",
