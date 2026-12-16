@@ -2,7 +2,7 @@ import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
-import { leerEnriquecimiento } from '../scripts/lib/enriquecer'
+import { leerEnriquecimiento, SIN_ENRIQUECIMIENTO } from '../scripts/lib/enriquecer'
 
 let carpeta = ''
 afterEach(() => carpeta && rmSync(carpeta, { recursive: true, force: true }))
@@ -10,7 +10,7 @@ afterEach(() => carpeta && rmSync(carpeta, { recursive: true, force: true }))
 describe('leerEnriquecimiento', () => {
   it('sin archivos devuelve vacío', () => {
     carpeta = mkdtempSync(join(tmpdir(), 'enr-'))
-    expect(leerEnriquecimiento(carpeta)).toEqual({ hoteles: [], estancias: [], reservas: {} })
+    expect(leerEnriquecimiento(carpeta, carpeta)).toEqual(SIN_ENRIQUECIMIENTO)
   })
   it('lee YAML con fechas sin comillas (datos inventados)', () => {
     carpeta = mkdtempSync(join(tmpdir(), 'enr-'))

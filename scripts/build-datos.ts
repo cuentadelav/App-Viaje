@@ -26,6 +26,7 @@ async function main() {
   console.log(`Excel: ${excel}`)
   console.log(`Días ${s.dias} · actividades ${s.actividades} (alternativas ${s.alternativas}, traslados ${s.traslados}, comidas ${s.comidas}) · reservas ${s.reservas}`)
   if (viaje) console.log(`Hoteles ${viaje.hoteles.length} · estancias ${viaje.estancias.length} · reservas con enlace ${viaje.reservas.filter((r) => r.enlace).length}`)
+  console.log(`Falta completar: ${reporte.faltantes.filter((f) => f.startsWith('Traslado sin')).length} traslados sin tramos`)
   console.log(`Errores ${reporte.errores.length} · avisos ${reporte.avisos.length} · IDs faltantes ${reporte.idsSugeridos.length} · por validar ${reporte.porValidar.length}`)
   for (const e of reporte.errores) console.log(`  ERROR: ${e}`)
   for (const a of reporte.avisos) console.log(`  aviso: ${a}`)

@@ -56,7 +56,7 @@ npm run agregar-ids           # escribe en el Excel los IDs que faltan (después
 - Mapas: MapLibre GL + PMTiles servidos desde el propio sitio. **No** pidas mosaicos a servidores de OpenStreetMap ni uses APIs con clave. Atribución "© OpenStreetMap · Protomaps" visible.
 - Enlaces a Google Maps solo con `google.com/maps/dir/?api=1&…` (helper en `src/lib/enlaces.ts`).
 - Móvil primero: botones grandes, una mano, todo usable en modo avión.
-- Estética: siempre en modo claro (decisión del usuario), con colores tradicionales japoneses definidos como variables en `src/estilos.css` (papel 白練, índigo 藍, bermellón 朱 solo para lo urgente). Títulos en Shippori Mincho (solo subconjunto latino, empaquetado). Usa las variables; no escribas colores sueltos en componentes.
+- Estética: siempre en modo claro (decisión del usuario), con colores tradicionales japoneses definidos como variables en `src/estilos.css` (papel 白練, índigo 藍, bermellón 朱 solo para lo urgente). Títulos en Shippori Mincho y texto en Zen Kaku Gothic New (solo subconjuntos latinos, empaquetados). Íconos de trazo de `src/componentes/Iconos.tsx`, no emojis. Lenguaje visual de señalética de estación: letrero de andén, círculos de numeración y carteles de salida amarillos. Usa las variables; no escribas colores sueltos en componentes.
 - Dependencias: pocas y justificadas; si agregas una, explica por qué en el commit.
 
 ## Pruebas

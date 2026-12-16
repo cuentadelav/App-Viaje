@@ -1,0 +1,61 @@
+# Catálogo público de líneas de transporte (información general, sin datos del viaje).
+# color: color oficial de la línea (#RRGGBB) cuando el operador lo publica; si no se conoce, se omite
+# y la app usa un color neutro según el modo. codigo: letra(s) de la línea en la señalética.
+# modo: metro | tren | shinkansen | bus | tranvia | teleferico | funicular | barco
+lineas:
+  # --- Tokyo Metro ---
+  - { id: tm-ginza, nombre: Ginza, nombreJa: 銀座線, operador: Tokyo Metro, codigo: G, color: "#F39700", modo: metro }
+  - { id: tm-marunouchi, nombre: Marunouchi, nombreJa: 丸ノ内線, operador: Tokyo Metro, codigo: M, color: "#E60012", modo: metro }
+  - { id: tm-hibiya, nombre: Hibiya, nombreJa: 日比谷線, operador: Tokyo Metro, codigo: H, color: "#9CAEB7", modo: metro }
+  - { id: tm-tozai, nombre: Tozai, nombreJa: 東西線, operador: Tokyo Metro, codigo: T, color: "#00A7DB", modo: metro }
+  - { id: tm-chiyoda, nombre: Chiyoda, nombreJa: 千代田線, operador: Tokyo Metro, codigo: C, color: "#009944", modo: metro }
+  - { id: tm-yurakucho, nombre: Yurakucho, nombreJa: 有楽町線, operador: Tokyo Metro, codigo: Y, color: "#D7C447", modo: metro }
+  - { id: tm-hanzomon, nombre: Hanzomon, nombreJa: 半蔵門線, operador: Tokyo Metro, codigo: Z, color: "#9B7CB6", modo: metro }
+  - { id: tm-namboku, nombre: Namboku, nombreJa: 南北線, operador: Tokyo Metro, codigo: N, color: "#00ADA9", modo: metro }
+  - { id: tm-fukutoshin, nombre: Fukutoshin, nombreJa: 副都心線, operador: Tokyo Metro, codigo: F, color: "#BB641D", modo: metro }
+  # --- Toei (metro de Tokio) ---
+  - { id: toei-asakusa, nombre: Toei Asakusa, nombreJa: 都営浅草線, operador: Toei, codigo: A, color: "#E85298", modo: metro }
+  - { id: toei-mita, nombre: Toei Mita, nombreJa: 都営三田線, operador: Toei, codigo: I, color: "#0079C2", modo: metro }
+  - { id: toei-shinjuku, nombre: Toei Shinjuku, nombreJa: 都営新宿線, operador: Toei, codigo: S, color: "#6CBB5A", modo: metro }
+  - { id: toei-oedo, nombre: Toei Oedo, nombreJa: 都営大江戸線, operador: Toei, codigo: E, color: "#B6007A", modo: metro }
+  # --- JR East ---
+  - { id: jr-yamanote, nombre: JR Yamanote, nombreJa: 山手線, operador: JR East, codigo: JY, color: "#9ACD32", modo: tren }
+  - { id: jr-chuo-sobu, nombre: JR Chuo-Sobu (local), nombreJa: 中央・総武線各駅停車, operador: JR East, codigo: JB, color: "#FFD400", modo: tren }
+  - { id: fuji-excursion, nombre: Fuji Excursion, nombreJa: 富士回遊, operador: JR East / Fujikyu, modo: tren }
+  # --- Otros de la zona de Tokio ---
+  - { id: keikyu, nombre: Keikyu, nombreJa: 京急線, operador: Keikyu, codigo: KK, modo: tren }
+  - { id: tobu-skytree, nombre: Tobu Skytree Line, nombreJa: 東武スカイツリーライン, operador: Tobu, codigo: TS, modo: tren }
+  - { id: odakyu-romancecar, nombre: Odakyu Romancecar, nombreJa: 小田急ロマンスカー, operador: Odakyu, codigo: OH, modo: tren }
+  - { id: limousine-bus, nombre: Airport Limousine Bus, nombreJa: リムジンバス, operador: Airport Transport Service, modo: bus }
+  # --- Fuji y Hakone ---
+  - { id: fujikyu-bus, nombre: Bus Fujikyu, nombreJa: 富士急バス, operador: Fujikyu, modo: bus }
+  - { id: hakone-tozan-tren, nombre: Hakone Tozan Railway, nombreJa: 箱根登山電車, operador: Hakone Tozan, codigo: OH, modo: tren }
+  - { id: hakone-tozan-cable, nombre: Hakone Tozan Cable Car, nombreJa: 箱根登山ケーブルカー, operador: Hakone Tozan, modo: funicular }
+  - { id: hakone-ropeway, nombre: Hakone Ropeway, nombreJa: 箱根ロープウェイ, operador: Hakone Ropeway, modo: teleferico }
+  - { id: hakone-barco, nombre: Hakone Sightseeing Cruise, nombreJa: 箱根海賊船, operador: Hakone Sightseeing Cruise, modo: barco }
+  - { id: hakone-tozan-bus, nombre: Hakone Tozan Bus, nombreJa: 箱根登山バス, operador: Hakone Tozan, modo: bus }
+  # --- Shinkansen ---
+  - { id: shinkansen-tokaido, nombre: Tokaido Shinkansen, nombreJa: 東海道新幹線, operador: JR Central, modo: shinkansen }
+  - { id: shinkansen-sanyo, nombre: Sanyo Shinkansen, nombreJa: 山陽新幹線, operador: JR West, modo: shinkansen }
+  # --- Kioto ---
+  - { id: kyoto-karasuma, nombre: Metro Karasuma, nombreJa: 烏丸線, operador: Metro de Kioto, codigo: K, modo: metro }
+  - { id: kyoto-bus, nombre: Bus urbano de Kioto, nombreJa: 京都市バス, operador: Kyoto City Bus, modo: bus }
+  - { id: jr-nara, nombre: JR Nara Line, nombreJa: 奈良線, operador: JR West, codigo: D, modo: tren }
+  - { id: jr-sagano, nombre: JR Sagano Line, nombreJa: 嵯峨野線, operador: JR West, codigo: E, modo: tren }
+  - { id: jr-kyoto, nombre: JR Kyoto Line (Special Rapid), nombreJa: 京都線 新快速, operador: JR West, codigo: A, modo: tren }
+  - { id: keihan, nombre: Keihan, nombreJa: 京阪本線, operador: Keihan, codigo: KH, modo: tren }
+  - { id: kintetsu-kyoto, nombre: Kintetsu Kyoto / Nara, nombreJa: 近鉄京都線・奈良線, operador: Kintetsu, modo: tren }
+  - { id: randen, nombre: Randen (Keifuku), nombreJa: 嵐電, operador: Keifuku, modo: tranvia }
+  # --- Nara ---
+  - { id: nara-bus, nombre: Bus urbano de Nara, nombreJa: 奈良交通バス, operador: Nara Kotsu, modo: bus }
+  # --- Hiroshima ---
+  - { id: hiroden, nombre: Tranvía Hiroden, nombreJa: 広島電鉄, operador: Hiroden, modo: tranvia }
+  - { id: jr-sanyo, nombre: JR Sanyo Line, nombreJa: 山陽本線, operador: JR West, modo: tren }
+  - { id: ferry-miyajima, nombre: Ferry a Miyajima, nombreJa: 宮島フェリー, operador: JR / Miyajima Matsudai, modo: barco }
+  # --- Osaka ---
+  - { id: osaka-midosuji, nombre: Midosuji, nombreJa: 御堂筋線, operador: Osaka Metro, codigo: M, color: "#E5171F", modo: metro }
+  - { id: osaka-tanimachi, nombre: Tanimachi, nombreJa: 谷町線, operador: Osaka Metro, codigo: T, color: "#522886", modo: metro }
+  - { id: osaka-sennichimae, nombre: Sennichimae, nombreJa: 千日前線, operador: Osaka Metro, codigo: S, color: "#E44D93", modo: metro }
+  - { id: osaka-sakaisuji, nombre: Sakaisuji, nombreJa: 堺筋線, operador: Osaka Metro, codigo: K, color: "#814721", modo: metro }
+  - { id: nankai, nombre: Nankai, nombreJa: 南海本線, operador: Nankai, codigo: NK, modo: tren }
+  - { id: hankai, nombre: Tranvía Hankai, nombreJa: 阪堺電車, operador: Hankai, modo: tranvia }

@@ -6,6 +6,7 @@ import { urgencia } from '../lib/urgencia'
 import { useAhora, useMarcas } from '../lib/usar'
 import { SubPestanas } from '../componentes/SubPestanas'
 import { ChipUrgencia } from '../componentes/Urgencia'
+import { Icono } from '../componentes/Iconos'
 import { TarjetaTaxi } from '../componentes/TarjetaTaxi'
 
 export function Hoteles({ viaje }: { viaje: Viaje }) {
@@ -51,13 +52,13 @@ export function Hoteles({ viaje }: { viaje: Viaje }) {
 
             <div className="acciones">
               {h.direccionJa && (
-                <button className="boton" onClick={() => setTaxi(h)}>🚕 Tarjeta para el taxista</button>
+                <button className="boton" onClick={() => setTaxi(h)}><Icono nombre="taxi" />Mostrar dirección al taxista</button>
               )}
               <a className="boton claro" href={comoLlegar({ texto: h.direccion ?? h.nombre })} target="_blank" rel="noopener noreferrer">
-                📍 Cómo llegar (Google Maps)
+                <Icono nombre="pin" />Cómo llegar (Google Maps)
               </a>
               {h.telefono && (
-                <a className="boton claro" href={enlaceTelefono(h.telefono)}>📞 Llamar {h.telefono}</a>
+                <a className="boton claro" href={enlaceTelefono(h.telefono)}><Icono nombre="telefono" />Llamar {h.telefono}</a>
               )}
             </div>
 

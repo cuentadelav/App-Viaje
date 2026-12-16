@@ -28,6 +28,101 @@ export const TIPOS = ['Vuelo', 'Trámite', 'Traslado', 'Visita', 'Comida', 'Libr
 export const Tipo = z.enum(TIPOS)
 export type Tipo = z.infer<typeof Tipo>
 
+export const MODOS = ['a-pie', 'metro', 'tren', 'shinkansen', 'bus', 'tranvia', 'taxi', 'shuttle', 'teleferico', 'funicular', 'barco', 'avion'] as const
+export const Modo = z.enum(MODOS)
+export type Modo = z.infer<typeof Modo>
+
+/** Línea de transporte (de catalogo/lineas.yaml, público). */
+export const Linea = z.object({
+  id: z.string().min(1),
+  nombre: z.string().min(1),
+  nombreJa: z.string().optional(),
+  operador: z.string(),
+  codigo: z.string().optional(),
+  color: z.string().regex(/^#[0-9a-f]{6}$/i).optional(),
+  modo: Modo,
+})
+export type Linea = z.infer<typeof Linea>
+
+export const Salida = z.object({
+  salida: z.string().min(1),
+  /** A qué lleva esa salida (lugar del itinerario, andén, transbordo…). */
+  hacia: z.string().min(1),
+  nota: z.string().optional(),
+  verificado: z.boolean(),
+})
+export type Salida = z.infer<typeof Salida>
+
+export const Estacion = z.object({
+  id: z.string().min(1),
+  nombre: z.string().min(1),
+  nombreJa: z.string().optional(),
+  /** Códigos de estación por línea (ej. "E28"). */
+  codigos: z.array(z.string()).default([]),
+  /** IDs de líneas del catálogo. */
+  lineas: z.array(z.string()).default([]),
+  salidas: z.array(Salida).default([]),
+  nota: z.string().optional(),
+})
+export type Estacion = z.infer<typeof Estacion>
+
+/** Lugar con nombre para buscar en Google Maps. */
+export const Lugar = z.object({
+  id: z.string().min(1),
+  nombre: z.string().min(1),
+  nombreJa: z.string().optional(),
+  /** Texto para Google Maps (nombre + ciudad suele bastar). */
+  consulta: z.string().min(1),
+})
+export type Lugar = z.infer<typeof Lugar>
+
+export const Tramo = z.object({
+  modo: Modo,
+  /** ID de línea del catálogo. */
+  linea: z.string().optional(),
+  /** Servicio o tren concreto (ej. "Fuji Excursion No. 3"). */
+  servicio: z.string().optional(),
+  /** ID de estación o texto libre. */
+  desde: z.string().optional(),
+  hasta: z.string().optional(),
+  /** Dirección o destino final del tren. */
+  direccion: z.string().optional(),
+  /** Salida a usar al llegar. */
+  salida: z.string().optional(),
+  /** Duración tal como se conoce (ej. "~25 min"). */
+  tiempo: z.string().optional(),
+  costo: z.string().optional(),
+  nota: z.string().optional(),
+})
+export type Tramo = z.infer<typeof Tramo>
+
+export const OpcionTraslado = z.object({
+  nombre: z.string().min(1),
+  recomendada: z.boolean().default(false),
+  tramos: z.array(Tramo).min(1),
+  nota: z.string().optional(),
+})
+export type OpcionTraslado = z.infer<typeof OpcionTraslado>
+
+export const Traslado = z.object({
+  /** IDs de lugares (para el botón de Google Maps). */
+  desde: z.string().optional(),
+  hasta: z.string().optional(),
+  opciones: z.array(OpcionTraslado).min(1),
+  /** true si los tramos se confirmaron en fuentes oficiales. */
+  verificado: z.boolean(),
+})
+export type Traslado = z.infer<typeof Traslado>
+
+/** Opción para comer (los nombres salen de las notas del Excel). */
+export const OpcionComer = z.object({
+  nombre: z.string().min(1),
+  /** Texto para Google Maps. */
+  consulta: z.string().min(1),
+  nota: z.string().optional(),
+})
+export type OpcionComer = z.infer<typeof OpcionComer>
+
 export const Actividad = z.object({
   id: z.string().min(1),
   fecha,
@@ -47,6 +142,12 @@ export const Actividad = z.object({
   etiquetas: z.array(Etiqueta),
   /** Si es una alternativa, el id de la actividad que reemplaza. */
   alternativaDe: z.string().optional(),
+  /** Tramos del traslado (de datos/traslados.yaml). */
+  traslado: Traslado.optional(),
+  /** Dónde comer (de datos/comer.yaml). */
+  comer: z.array(OpcionComer).optional(),
+  /** Lugar de la actividad (ID de datos/lugares.yaml). */
+  lugar: z.string().optional(),
 })
 export type Actividad = z.infer<typeof Actividad>
 
@@ -129,6 +230,9 @@ export const Viaje = z.object({
   reservas: z.array(Reserva),
   hoteles: z.array(Hotel).default([]),
   estancias: z.array(Estancia).default([]),
+  lineas: z.array(Linea).default([]),
+  estaciones: z.array(Estacion).default([]),
+  lugares: z.array(Lugar).default([]),
 })
 export type Viaje = z.infer<typeof Viaje>
 
@@ -161,4 +265,16 @@ export function estanciaDeLaNoche(v: Viaje, fecha: string): Estancia | undefined
 
 export function hotelPorId(v: Viaje, id: string): Hotel | undefined {
   return v.hoteles.find((h) => h.id === id)
+}
+
+export function lineaPorId(v: Viaje, id?: string): Linea | undefined {
+  return id ? v.lineas.find((l) => l.id === id) : undefined
+}
+
+export function estacionPorId(v: Viaje, id?: string): Estacion | undefined {
+  return id ? v.estaciones.find((e) => e.id === id) : undefined
+}
+
+export function lugarPorId(v: Viaje, id?: string): Lugar | undefined {
+  return id ? v.lugares.find((l) => l.id === id) : undefined
 }

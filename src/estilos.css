@@ -14,12 +14,17 @@
   --pronto-fondo: #fbe8a6;
   --hecha-fondo: #dcefe3;
   --mincho: 'Shippori Mincho', 'Hiragino Mincho ProN', 'Yu Mincho', 'Noto Serif JP', serif;
-  --radio: 14px;
+  --radio: 8px;
+  --tarjeta-sombra: 0 0 0 1px var(--borde), 0 6px 18px rgba(30, 79, 122, 0.08);
+  --salida: #ffd23f;
+  --verificar-fondo: #fbf0d6;
+  --verificar-texto: #7a4e00;
+  --gotica: 'Zen Kaku Gothic New', 'Hiragino Sans', 'Noto Sans JP', system-ui, sans-serif;
   --nav: 64px;
   color-scheme: light;
-  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Hiragino Sans', 'Noto Sans JP', sans-serif;
-  font-size: 18px;
-  line-height: 1.45;
+  font-family: var(--gotica);
+  font-size: 17px;
+  line-height: 1.5;
   -webkit-text-size-adjust: 100%;
 }
 
@@ -27,8 +32,8 @@
 * { box-sizing: border-box; }
 html, body, #root { margin: 0; min-height: 100%; }
 body { background: var(--fondo); color: var(--texto); -webkit-tap-highlight-color: transparent; }
-h1 { font-family: var(--mincho); font-weight: 800; font-size: 1.75rem; line-height: 1.2; margin: 0.4rem 0 0.9rem; }
-h2 { font-family: var(--mincho); font-weight: 700; font-size: 1.15rem; line-height: 1.3; margin: 0 0 0.5rem; }
+h1 { font-family: var(--mincho); font-weight: 800; font-size: 1.9rem; line-height: 1.15; margin: 0.2rem 0 0.8rem; letter-spacing: -0.01em; }
+h2 { font-family: var(--mincho); font-weight: 800; font-size: 1.25rem; line-height: 1.3; margin: 0 0 0.5rem; }
 :focus-visible { outline: 3px solid var(--acento); outline-offset: 2px; }
 p { margin: 0.35rem 0; }
 .tenue { color: var(--tenue); }
@@ -39,7 +44,7 @@ p { margin: 0.35rem 0; }
   min-height: 52px; padding: 0 1.25rem; width: 100%;
   border: 0; border-radius: var(--radio);
   background: var(--acento); color: var(--fondo);
-  font: inherit; font-weight: 600; cursor: pointer;
+  font: inherit; font-weight: 700; cursor: pointer; gap: 0.5rem;
 }
 .boton:disabled { opacity: 0.5; }
 .boton.secundario { background: transparent; color: var(--rojo); border: 2px solid var(--rojo); }
@@ -67,14 +72,16 @@ p { margin: 0.35rem 0; }
 
 .marco { min-height: 100dvh; display: flex; flex-direction: column; }
 .cabecera {
-  position: sticky; top: 0; z-index: 2;
-  padding: calc(0.75rem + env(safe-area-inset-top)) 1rem 0.75rem;
-  background: var(--acento); color: var(--fondo); font-weight: 700;
+  display: flex; justify-content: space-between; align-items: baseline; gap: 1rem;
+  padding: calc(1rem + env(safe-area-inset-top)) 1.15rem 0;
+  max-width: 720px; width: 100%; margin: 0 auto;
 }
+.cabecera-titulo { font-family: var(--mincho); font-weight: 800; font-size: 1rem; color: var(--acento); }
+.cabecera-hora { font-size: 0.82rem; color: var(--tenue); }
 .contenido { flex: 1; padding-bottom: calc(var(--nav) + env(safe-area-inset-bottom) + 1rem); }
 .pagina { padding: 1rem; max-width: 720px; margin: 0 auto; }
 .tarjeta {
-  background: var(--superficie); border: 1px solid var(--borde); border-radius: var(--radio);
+  background: var(--superficie); border-radius: 6px; box-shadow: var(--tarjeta-sombra);
   padding: 1rem; margin-bottom: 1rem;
 }
 .pie { text-align: center; font-size: 0.85rem; }
@@ -88,10 +95,10 @@ p { margin: 0.35rem 0; }
 }
 .pestana {
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
-  color: var(--tenue); text-decoration: none; font-size: 0.75rem;
+  color: var(--tenue); text-decoration: none; font-size: 0.72rem;
+  border-top: 3px solid transparent;
 }
-.pestana span:first-child { font-size: 1.35rem; }
-.pestana.active { color: var(--acento); font-weight: 700; }
+.pestana.active { color: var(--acento); font-weight: 700; border-top-color: var(--acento); }
 
 .tarjeta.destacada { border-left: 6px solid var(--rojo); }
 .grande { font-size: 1.5rem; margin: 0 0 0.25rem; }
@@ -180,4 +187,166 @@ a.boton { text-decoration: none; text-align: center; }
 .sello-unidad { font-size: 0.8rem; font-weight: 700; margin-top: 0.15rem; }
 .portada-texto p { margin: 0.1rem 0; }
 .portada-titulo { font-family: var(--mincho); font-size: 1.25rem; font-weight: 700; }
-.cabecera { font-family: var(--mincho); font-size: 1.1rem; letter-spacing: 0.02em; }
+
+/* ---- F3: itinerario y traslados ---- */
+.nav-dias { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; min-height: 44px; }
+.nav-dias a { color: var(--acento); font-weight: 600; text-decoration: none; padding: 0.5rem 0; }
+.lista-dias { list-style: none; padding: 0; margin: 0; }
+.dia-enlace { display: flex; gap: 0.9rem; align-items: center; color: inherit; text-decoration: none; margin-bottom: 0.6rem; }
+.dia-enlace.es-hoy { border: 2px solid var(--rojo); }
+.dia-enlace.pasado { opacity: 0.7; }
+.dia-numero {
+  flex: none; width: 2.4rem; text-align: center;
+  font-family: var(--mincho); font-weight: 800; font-size: 1.7rem; color: var(--acento);
+}
+.dia-texto { display: flex; flex-direction: column; gap: 0.1rem; min-width: 0; }
+.dia-fecha { font-weight: 700; display: flex; gap: 0.5rem; align-items: center; }
+.dia-resumen { font-family: var(--mincho); font-weight: 700; }
+.resumen-dia { font-family: var(--mincho); font-size: 1.1rem; }
+
+
+.chip-linea {
+  display: inline-flex; align-items: center; gap: 0.3rem; border-radius: 6px;
+  padding: 0.1rem 0.5rem; font-size: 0.85rem; font-weight: 700; white-space: nowrap;
+}
+.chip-linea.sin-color { background: var(--suave); color: var(--texto); }
+.chip-linea-codigo {
+  display: inline-grid; place-items: center; min-width: 1.4rem; height: 1.4rem; padding: 0 0.2rem;
+  border-radius: 50%; background: #fff; color: #1f2a33; font-size: 0.75rem;
+}
+.chip.etiqueta-efectivo { background: var(--pronto-fondo); color: var(--ambar); }
+.chip.etiqueta-reservar { background: #fde4de; color: var(--rojo); }
+
+.opcion + .opcion { border-top: 1px solid var(--borde); margin-top: 0.75rem; padding-top: 0.25rem; }
+.opcion h3 { display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap; }
+.salida-nombre { display: inline-block; font-weight: 800; color: var(--acento); }
+.nombre-ja { font-size: 1.3rem; margin-top: -0.5rem; }
+.nota { background: var(--suave); border-radius: 10px; padding: 0.5rem 0.7rem; }
+.fila-comer { display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; }
+.boton-chico { width: auto; min-height: 40px; padding: 0 0.9rem; font-size: 0.9rem; flex: none; }
+.comida + .comida { border-top: 1px solid var(--borde); margin-top: 0.5rem; padding-top: 0.5rem; }
+a { color: var(--acento); }
+
+/* ---- Rediseño: el viaje como una línea de tren ---- */
+.icono { flex: none; vertical-align: -0.2em; }
+.boton .icono { vertical-align: middle; }
+.boton.contorno { background: var(--superficie); color: var(--acento); box-shadow: inset 0 0 0 1.5px var(--acento); }
+.chip { border-radius: 4px; }
+
+/* Círculo de numeración de estación (letra arriba, número abajo) */
+.anillo {
+  flex: none; width: 46px; height: 46px; border: 5px solid var(--tenue); border-radius: 50%;
+  display: inline-flex; flex-direction: column; align-items: center; justify-content: center;
+  background: var(--superficie); color: var(--texto); line-height: 1;
+}
+.anillo-letra { font-size: 10px; font-weight: 700; }
+.anillo-numero { font-size: 15px; font-weight: 900; }
+.anillo.grande { width: 50px; height: 50px; }
+.anillo.grande .anillo-numero { font-size: 17px; }
+
+/* Cartel de salida: amarillo con letra negra, como en las estaciones */
+.cartel-salida { display: inline-flex; align-items: center; gap: 0.45rem; flex-wrap: wrap; }
+.salida-amarilla { background: var(--salida); color: var(--texto); font-weight: 900; padding: 0 0.55rem; border-radius: 4px; }
+.por-verificar { font-size: 0.78rem; color: var(--verificar-texto); background: var(--verificar-fondo); border-radius: 4px; padding: 0 0.45rem; }
+
+/* Línea del viaje: un punto por día */
+.linea-viaje { margin: 1.1rem 0 0; }
+.linea-viaje-puntos { position: relative; display: flex; justify-content: space-between; align-items: center; height: 14px; list-style: none; padding: 0; margin: 0; }
+.linea-viaje-puntos::before { content: ''; position: absolute; left: 6px; right: 6px; top: 6px; height: 2px; background: #c9d2d8; }
+.linea-viaje-puntos li { position: relative; margin: 0; width: 10px; height: 10px; border-radius: 50%; background: var(--superficie); border: 2px solid #9aa8b2; }
+.linea-viaje-puntos li.pasado { background: var(--acento); border-color: var(--acento); }
+.linea-viaje-puntos li.hoy { width: 14px; height: 14px; border: 4px solid var(--acento); }
+.linea-viaje-texto { display: flex; justify-content: space-between; font-size: 0.8rem; color: var(--tenue); margin-top: 0.25rem; }
+
+/* Portada de Hoy durante el viaje */
+.portada-dia h1 { font-size: 2.15rem; margin: 0.6rem 0 0.4rem; }
+.portada-dia .resumen { font-size: 1.02rem; margin: 0; }
+
+/* Letrero de andén (駅名標) */
+.letrero { background: var(--superficie); border-radius: 6px; overflow: hidden; box-shadow: var(--tarjeta-sombra); margin: 1.5rem 0 1rem; }
+.letrero-cabeza { display: flex; justify-content: space-between; align-items: baseline; gap: 0.5rem; padding: 0.85rem 1rem 0; }
+.letrero-cabeza > span:first-child { font-weight: 700; color: var(--acento); font-size: 0.9rem; }
+.letrero-cabeza strong { font-size: 1.3rem; font-weight: 900; color: var(--texto); }
+.letrero-estacion { display: flex; flex-direction: column; align-items: center; padding: 0.6rem 1rem 0.8rem; text-align: center; }
+.letrero-fila { display: flex; align-items: center; gap: 0.85rem; }
+.letrero-ja { font-size: 2.6rem; font-weight: 900; letter-spacing: 0.12em; line-height: 1.15; }
+.letrero-fila .letrero-ja:not([lang]) { font-size: 1.7rem; letter-spacing: 0; }
+.letrero-romaji { font-size: 1.1rem; font-weight: 700; }
+.letrero-banda { display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; padding: 0.45rem 1rem; font-weight: 700; font-size: 0.9rem; }
+.letrero-banda.sin-color { background: var(--tenue); color: var(--superficie); }
+.letrero-linea { display: inline-flex; align-items: center; gap: 0.45rem; }
+.letrero-pasos { padding: 0.8rem 1rem 0; margin: 0; font-size: 0.92rem; color: #3a4650; }
+.letrero-cuerpo .fila-chips { padding: 0.5rem 1rem 0; margin: 0; }
+.letrero-acciones { display: flex; gap: 0.6rem; padding: 0.9rem 1rem 1rem; }
+.letrero-acciones .boton { min-height: 48px; padding: 0 0.75rem; }
+
+/* Lista de lo que sigue */
+.sigue { list-style: none; padding: 0; margin: 0.4rem 0 0; }
+.sigue li { display: grid; grid-template-columns: 3.2rem minmax(0, 1fr); gap: 0.6rem; padding: 0.7rem 0; margin: 0; border-bottom: 1px solid var(--borde); }
+.sigue .hora { font-weight: 700; font-variant-numeric: tabular-nums; }
+.sigue a { color: var(--texto); text-decoration: none; }
+.enlace-flecha { display: inline-flex; align-items: center; gap: 0.2rem; min-height: 48px; font-weight: 700; text-decoration: none; }
+.noche { background: var(--suave); border-radius: 6px; padding: 1rem; margin: 1rem 0; display: flex; flex-direction: column; gap: 0.75rem; }
+.noche-fila { display: flex; gap: 0.75rem; align-items: center; }
+.noche-fila .icono { color: var(--acento); }
+.noche p { margin: 0; }
+.noche .boton { background: var(--superficie); color: var(--texto); box-shadow: inset 0 0 0 1px #c9d2d8; min-height: 48px; }
+
+/* Letrero del día */
+.letrero-dia .letrero-estacion { padding-top: 1.1rem; }
+.letrero-dia h1 { font-size: 1.65rem; margin: 0.6rem 0 0.1rem; }
+.letrero-dia .resumen { font-size: 0.92rem; color: #3a4650; margin: 0; }
+.letrero-dia .anillo { border-color: var(--acento); width: 52px; height: 52px; }
+.franja { height: 8px; background: var(--acento); }
+.nav-dias { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; min-height: 48px; }
+.nav-dias a, .nav-dias .enlace-mas { display: inline-flex; align-items: center; gap: 0.15rem; color: var(--acento); font-weight: 700; text-decoration: none; padding: 0 0.6rem; min-height: 48px; font-size: 0.92rem; }
+.linea-noche { display: flex; align-items: center; gap: 0.5rem; font-size: 0.92rem; color: #3a4650; margin: 0 0.25rem; }
+.linea-noche .icono { color: var(--acento); }
+
+/* Línea de tiempo: el riel después de un traslado toma el color de su línea */
+.linea-tiempo { list-style: none; padding: 0; margin: 1.25rem 0 0; }
+.momento { display: grid; grid-template-columns: 2.7rem 20px minmax(0, 1fr) 44px; column-gap: 0.5rem; margin: 0; }
+.momento-hora { font-weight: 700; font-variant-numeric: tabular-nums; display: flex; flex-direction: column; line-height: 1.3; font-size: 0.95rem; }
+.momento-hora .tenue { font-weight: 400; font-size: 0.78rem; }
+.momento-riel { display: flex; flex-direction: column; align-items: center; }
+.momento-nodo { flex: none; margin-top: 5px; width: 12px; height: 12px; border-radius: 50%; border: 2.5px solid var(--acento); background: var(--superficie); }
+.momento.traslado .momento-nodo { border-color: var(--tenue); }
+.momento.siguiente .momento-nodo, .momento.en-curso .momento-nodo { width: 14px; height: 14px; border: 0; background: var(--acento); }
+.momento.hecha .momento-nodo { background: var(--verde); border-color: var(--verde); }
+.riel { flex: 1; width: 2px; background: #c9d2d8; }
+.riel.linea { width: 4px; }
+.riel.transporte { width: 4px; background: #9aa8b2; }
+.riel.a-pie { width: 0; background: none; border-left: 3px dotted var(--tenue); }
+.momento:last-child .riel { display: none; }
+.momento-cuerpo { padding-bottom: 1.2rem; display: flex; flex-direction: column; gap: 0.3rem; align-items: flex-start; min-width: 0; }
+.momento-cuerpo p { margin: 0; }
+.momento-enlace { color: var(--texto); font-weight: 700; text-decoration: none; }
+.momento.hecha .momento-enlace { color: var(--tenue); text-decoration: line-through; text-decoration-thickness: 1px; }
+.momento-detalle { font-size: 0.85rem; color: #3a4650; }
+.momento-detalle .icono { margin-right: 0.3rem; }
+.chip-ahora { font-size: 0.78rem; font-weight: 700; color: var(--superficie); background: var(--acento); border-radius: 4px; padding: 0 0.45rem; }
+.boton-check { width: 44px; height: 44px; border: 0; background: none; padding: 0; display: grid; place-items: center; cursor: pointer; color: var(--superficie); }
+.boton-check span { width: 26px; height: 26px; border-radius: 50%; border: 2px solid #9aa8b2; display: grid; place-items: center; }
+.boton-check[aria-pressed='true'] span { background: var(--verde); border-color: var(--verde); }
+
+/* Mapa de ruta de un traslado */
+.ruta { list-style: none; padding: 0; margin: 0.75rem 0 0.5rem; }
+.ruta li { display: grid; grid-template-columns: 56px minmax(0, 1fr); margin: 0; }
+.ruta-marca { display: flex; flex-direction: column; align-items: center; }
+.ruta-riel { flex: 1; width: 2px; min-height: 14px; background: #9aa8b2; }
+.ruta-riel.linea, .ruta-riel.transporte { width: 8px; }
+.ruta-riel.a-pie { width: 0; background: none; border-left: 4px dotted var(--tenue); }
+.ruta-lugar { flex: none; width: 18px; height: 18px; margin: 4px 0; border: 3px solid var(--texto); border-radius: 3px; background: var(--superficie); }
+.ruta-lugar.final { background: var(--texto); }
+.ruta-texto { padding-bottom: 0.4rem; min-width: 0; }
+.ruta-parada .ruta-texto { padding: 0.2rem 0 0.7rem; }
+.ruta-tramo .ruta-texto { padding: 0.9rem 0; }
+.ruta-texto p { margin: 0.15rem 0; }
+.parada-nombre { font-weight: 900; font-size: 1.08rem; color: var(--texto) !important; text-decoration: none; }
+a.parada-nombre { text-decoration: underline; text-decoration-color: var(--borde); text-underline-offset: 3px; }
+.ja { color: var(--tenue); font-size: 0.9rem; }
+.modo { display: inline-flex; align-items: center; gap: 0.35rem; font-weight: 700; }
+.chip-linea { border-radius: 5px; padding: 0.1rem 0.6rem 0.1rem 0.2rem; }
+.chip-linea.sin-color { padding-left: 0.6rem; }
+.chip-linea-codigo { border-radius: 999px; min-width: 1.35rem; font-weight: 900; }
+.aviso-verificar { color: var(--verificar-texto); font-size: 0.88rem; }

@@ -2,6 +2,7 @@
 import ExcelJS from 'exceljs'
 import { describe, expect, it } from 'vitest'
 import { construirViaje } from '../scripts/lib/construir'
+import { SIN_ENRIQUECIMIENTO } from '../scripts/lib/enriquecer'
 import { leerLibro } from '../scripts/lib/excel'
 import { Viaje } from '../src/lib/modelo'
 
@@ -89,6 +90,7 @@ describe('complementos de datos/*.yaml (hoteles, estancias, enlaces)', () => {
       titulo: 'P',
       hoy: '2030-01-15',
       extra: {
+        ...SIN_ENRIQUECIMIENTO,
         hoteles: [hotel],
         estancias: [{ hotel: 'posada', desde: '2030-05-07', hasta: '2030-05-08', reserva: 'R02' }],
         reservas: {
@@ -114,6 +116,7 @@ describe('complementos de datos/*.yaml (hoteles, estancias, enlaces)', () => {
       titulo: 'P',
       hoy: '2030-01-15',
       extra: {
+        ...SIN_ENRIQUECIMIENTO,
         hoteles: [hotel],
         estancias: [
           { hotel: 'posada', desde: '2030-05-06', hasta: '2030-05-08' },
@@ -132,8 +135,60 @@ describe('complementos de datos/*.yaml (hoteles, estancias, enlaces)', () => {
     const { reporte } = construirViaje(await leerLibro(libroDePrueba()), {
       titulo: 'P',
       hoy: '2030-01-15',
-      extra: { hoteles: [hotel], estancias: [{ hotel: 'posada', desde: '2030-05-08', hasta: '2030-05-09' }], reservas: {} },
+      extra: { ...SIN_ENRIQUECIMIENTO, hoteles: [hotel], estancias: [{ hotel: 'posada', desde: '2030-05-08', hasta: '2030-05-09' }], reservas: {} },
     })
     expect(reporte.avisos).toContain('Noche del 2030-05-07: sin hotel en hoteles.yaml.')
+  })
+})
+
+describe('traslados, estaciones, lugares y comidas', () => {
+  const base = {
+    ...SIN_ENRIQUECIMIENTO,
+    lineas: [{ id: 'roja', nombre: 'Línea Roja', operador: 'Metro Villa', modo: 'metro' as const }],
+    estaciones: [{ id: 'centro', nombre: 'Centro', codigos: [], lineas: ['roja'], salidas: [{ salida: 'A1', hacia: 'Museo', verificado: false }] }],
+    lugares: [
+      { id: 'museo', nombre: 'Museo', consulta: 'Museo Villa', actividades: ['0507-01'] },
+      { id: 'puerto', nombre: 'Puerto', consulta: 'Puerto Villa', actividades: [] },
+    ],
+  }
+  const traslado = (linea: string, estacion: string) => ({
+    desde: 'museo',
+    hasta: 'puerto',
+    verificado: false,
+    opciones: [{ nombre: 'Bus', recomendada: true, tramos: [{ modo: 'metro' as const, linea, desde: estacion }] }],
+  })
+
+  it('une tramos, lugar y comidas a las actividades y reporta lo que falta', async () => {
+    const { viaje, reporte } = construirViaje(await leerLibro(libroDePrueba({ conIds: true })), {
+      titulo: 'P',
+      hoy: '2030-01-15',
+      extra: {
+        ...base,
+        traslados: { '0507-02': traslado('roja', 'centro') },
+        comer: { '0508-01': [{ nombre: 'Fonda', consulta: 'Fonda Villa' }] },
+      },
+    })
+    expect(reporte.errores).toEqual([])
+    const acts = viaje!.dias.flatMap((d) => d.actividades)
+    expect(acts.find((a) => a.id === '0507-01')!.lugar).toBe('museo')
+    expect(acts.find((a) => a.id === '0507-02')!.traslado!.opciones[0].tramos[0].linea).toBe('roja')
+    expect(acts.find((a) => a.id === '0508-01')!.comer).toHaveLength(1)
+    expect(viaje!.lugares[0]).not.toHaveProperty('actividades')
+    // El taxi alternativo (0507-03) es un traslado sin tramos.
+    expect(reporte.faltantes).toEqual(
+      expect.arrayContaining([expect.stringContaining('0507-03'), expect.stringContaining('Salidas por verificar: 1')]),
+    )
+  })
+
+  it('error si un tramo usa una línea o estación desconocida', async () => {
+    const { viaje, reporte } = construirViaje(await leerLibro(libroDePrueba({ conIds: true })), {
+      titulo: 'P',
+      hoy: '2030-01-15',
+      extra: { ...base, traslados: { '0507-02': traslado('verde', 'sur') } },
+    })
+    expect(viaje).toBeUndefined()
+    expect(reporte.errores).toEqual(
+      expect.arrayContaining([expect.stringContaining('línea desconocida (verde)'), expect.stringContaining('estación desconocida (sur)')]),
+    )
   })
 })

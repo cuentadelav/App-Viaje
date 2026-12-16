@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { borrarLlave } from '../lib/llavero'
+import { Icono } from '../componentes/Iconos'
 import type { DatosPublicados } from '../lib/modelo'
 
 interface Props {
@@ -23,8 +24,8 @@ export function Mas({ viaje, alOlvidarClave }: Props) {
 
       <div className="tarjeta">
         <h2>Estado</h2>
-        <p>{enLinea ? '🟢 Con internet' : '✈️ Sin internet (la app sigue funcionando)'}</p>
-        <p>{instalada ? '📱 Instalada en la pantalla de inicio' : '🌐 Abierta en el navegador'}</p>
+        <p><Icono nombre="wifi" /> {enLinea ? 'Con internet' : 'Sin internet (la app sigue funcionando)'}</p>
+        <p><Icono nombre="celular" /> {instalada ? 'Instalada en la pantalla de inicio' : 'Abierta en el navegador'}</p>
         <p className="tenue">Datos versión {viaje.version}</p>
       </div>
 

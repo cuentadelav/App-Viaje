@@ -63,3 +63,11 @@ export function instanteJapon(fechaHora: string): Date {
 export function fechaHoraCorta(instante: Date, zona = ZONA_JAPON): string {
   return `${fechaCorta(fechaEn(instante, zona))}, ${horaEn(instante, zona)}`
 }
+
+/** "2030-05-07" → { semana: "Martes", fecha: "7 de mayo" } (fecha del viaje, sin zona). */
+export function fechaLarga(fecha: string): { semana: string; fecha: string } {
+  const f = new Date(`${fecha}T12:00:00Z`)
+  const semana = new Intl.DateTimeFormat('es-PE', { timeZone: 'UTC', weekday: 'long' }).format(f)
+  const texto = new Intl.DateTimeFormat('es-PE', { timeZone: 'UTC', day: 'numeric', month: 'long' }).format(f)
+  return { semana: semana.charAt(0).toUpperCase() + semana.slice(1), fecha: texto }
+}

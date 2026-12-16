@@ -26,6 +26,8 @@ export interface Reporte {
   idsSugeridos: { hoja: string; fila: number; id: string }[]
   /** Datos que el propio Excel marca como supuestos o por confirmar. */
   porValidar: string[]
+  /** Lo que todavía no tiene enriquecimiento (traslados sin tramos, salidas por verificar…). */
+  faltantes: string[]
   resumen: {
     dias: number
     actividades: number
@@ -54,6 +56,7 @@ export function construirViaje(lectura: LecturaExcel, opciones: Opciones): { via
   const avisos: string[] = []
   const idsSugeridos: Reporte['idsSugeridos'] = []
   const porValidar: string[] = []
+  const faltantes: string[] = []
 
   // ---- Itinerario ----
   const { itinerario, resumen, reservas: hojaReservas } = lectura
@@ -246,6 +249,56 @@ export function construirViaje(lectura: LecturaExcel, opciones: Opciones): { via
     }
   }
 
+  // Líneas, estaciones, lugares, traslados y comidas.
+  const idsLinea = new Set(extra.lineas.map((l) => l.id))
+  const idsEstacion = new Set(extra.estaciones.map((e) => e.id))
+  const idsLugar = new Set(extra.lugares.map((l) => l.id))
+  const porId = new Map(dias.flatMap((d) => d.actividades).map((a) => [a.id, a]))
+  for (const e of extra.estaciones) {
+    for (const l of e.lineas) if (!idsLinea.has(l)) errores.push(`estaciones.yaml: ${e.id} usa una línea desconocida (${l}).`)
+  }
+  const salidasPorVerificar = extra.estaciones.flatMap((e) => e.salidas.filter((x) => !x.verificado).map(() => e.nombre))
+  if (salidasPorVerificar.length) {
+    faltantes.push(`Salidas por verificar: ${salidasPorVerificar.length} (${[...new Set(salidasPorVerificar)].join(', ')}).`)
+  }
+  for (const l of extra.lugares) {
+    for (const id of l.actividades) {
+      const a = porId.get(id)
+      if (!a) avisos.push(`lugares.yaml: ${l.id} cita la actividad ${id}, que no existe.`)
+      else a.lugar = l.id
+    }
+  }
+  for (const [id, t] of Object.entries(extra.traslados)) {
+    const a = porId.get(id)
+    if (!a) {
+      avisos.push(`traslados.yaml: la actividad ${id} no existe en el Excel.`)
+      continue
+    }
+    for (const lugar of [t.desde, t.hasta]) {
+      if (lugar && !idsLugar.has(lugar)) errores.push(`traslados.yaml ${id}: lugar desconocido (${lugar}).`)
+    }
+    for (const o of t.opciones) {
+      for (const tr of o.tramos) {
+        if (tr.linea && !idsLinea.has(tr.linea)) errores.push(`traslados.yaml ${id}: línea desconocida (${tr.linea}).`)
+        for (const est of [tr.desde, tr.hasta]) {
+          // Un ID de estación va en minúsculas y con guiones; si lo parece y no existe, es un error de tipeo.
+          if (est && /^[a-z0-9-]+$/.test(est) && !idsEstacion.has(est)) errores.push(`traslados.yaml ${id}: estación desconocida (${est}).`)
+        }
+      }
+    }
+    a.traslado = t
+  }
+  for (const [id, opciones] of Object.entries(extra.comer)) {
+    const a = porId.get(id)
+    if (!a) avisos.push(`comer.yaml: la actividad ${id} no existe en el Excel.`)
+    else a.comer = opciones
+  }
+  for (const a of porId.values()) {
+    if (a.tipos.includes('Traslado') && !a.traslado) faltantes.push(`Traslado sin tramos: ${a.id} ${a.titulo}.`)
+  }
+  const sinVerificar = Object.values(extra.traslados).filter((t) => !t.verificado).length
+  if (sinVerificar) faltantes.push(`Traslados con tramos sin confirmar en fuentes oficiales: ${sinVerificar}.`)
+
   reservas.sort((a, b) => (a.fechaLimite ?? '9999').localeCompare(b.fechaLimite ?? '9999') || a.id.localeCompare(b.id))
 
   // ---- Armar y validar ----
@@ -254,6 +307,7 @@ export function construirViaje(lectura: LecturaExcel, opciones: Opciones): { via
     avisos,
     idsSugeridos,
     porValidar,
+    faltantes,
     resumen: {
       dias: dias.length,
       actividades: actividades.length,
@@ -281,6 +335,9 @@ export function construirViaje(lectura: LecturaExcel, opciones: Opciones): { via
     reservas,
     hoteles: extra.hoteles,
     estancias,
+    lineas: extra.lineas,
+    estaciones: extra.estaciones,
+    lugares: extra.lugares.map(({ actividades: _, ...l }) => l),
   }
   const validado = Viaje.safeParse(candidato)
   if (!validado.success) {
@@ -312,6 +369,9 @@ export function reporteMarkdown(r: Reporte): string {
     '',
     `## Por validar (el Excel lo marca como supuesto o por confirmar) (${r.porValidar.length})`,
     lista(r.porValidar, 'Nada pendiente.'),
+    '',
+    `## Falta completar (${r.faltantes.length})`,
+    lista(r.faltantes, 'Todo completo.'),
     '',
   ].join('\n')
 }

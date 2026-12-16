@@ -41,7 +41,7 @@ export function Reservas({ viaje }: { viaje: Viaje }) {
           </button>
         ))}
       </div>
-      {visibles.length === 0 && <p className="tarjeta tenue">{filtro === 'pendientes' ? '¡Todo reservado! 🎉' : 'Nada por aquí todavía.'}</p>}
+      {visibles.length === 0 && <p className="tarjeta tenue">{filtro === 'pendientes' ? 'Todo reservado.' : 'Nada por aquí todavía.'}</p>}
       {visibles.map((r) => (
         <TarjetaReserva key={r.id} reserva={r} hoy={hoy} ahora={ahora} marca={marcas[r.id]} alCambiar={(c) => cambiar(r.id, c)} />
       ))}

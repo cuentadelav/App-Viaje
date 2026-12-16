@@ -1,7 +1,11 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { esDemo, estanciaDeLaNoche, hotelPorId, todasLasActividades, type DatosPublicados, type Hotel } from '../lib/modelo'
-import { diasEntre, etapaDelViaje, fechaCorta, fechaEn, ZONA_LIMA } from '../lib/hora'
+import { esDemo, estanciaDeLaNoche, hotelPorId, lugarPorId, todasLasActividades, type DatosPublicados, type Hotel, type Viaje } from '../lib/modelo'
+import { diasEntre, etapaDelViaje, fechaCorta, fechaEn, fechaLarga, horaEn, ZONA_LIMA } from '../lib/hora'
+import { momentoDelDia, principales } from '../lib/itinerario'
+import { comoLlegar } from '../lib/enlaces'
+import { LetreroTraslado } from '../componentes/Transporte'
+import { Icono } from '../componentes/Iconos'
 import { aunNoAbre, estaHecha, ordenarPorUrgencia, urgencia, UMBRAL_PRONTO } from '../lib/urgencia'
 import { useAhora, useMarcas } from '../lib/usar'
 import { ChipUrgencia } from '../componentes/Urgencia'
@@ -46,57 +50,123 @@ export function Hoy({ viaje }: { viaje: DatosPublicados }) {
   })
   if (enViaje) atencion.sort((a, b) => a.fechaUso.localeCompare(b.fechaUso))
   const deHoy = viaje.reservas.filter((r) => r.fechaUso === hoy)
+  const diaDeHoy = viaje.dias.find((d) => d.fecha === hoy)
   const estancia = estanciaDeLaNoche(viaje, hoy)
   const hotel = estancia ? hotelPorId(viaje, estancia.hotel) : undefined
 
   return (
     <section className="pagina">
-      <h1>Hoy</h1>
-      <div className="tarjeta portada">
-        <div className="sello" aria-hidden="true">
-          <span className="sello-numero">{etapa.etapa === 'antes' ? etapa.faltan : etapa.etapa === 'durante' ? etapa.dia : '終'}</span>
-          <span className="sello-unidad">
-            {etapa.etapa === 'antes' ? (etapa.faltan === 1 ? 'día' : 'días') : etapa.etapa === 'durante' ? `de ${etapa.total}` : 'fin'}
-          </span>
-        </div>
-        <div className="portada-texto">
-          <p className="portada-titulo">
-            {etapa.etapa === 'antes' && `Faltan ${etapa.faltan} ${etapa.faltan === 1 ? 'día' : 'días'}`}
-            {etapa.etapa === 'durante' && `Día ${etapa.dia} de ${etapa.total}, ${fechaCorta(hoy)}`}
-            {etapa.etapa === 'despues' && 'El viaje terminó'}
-          </p>
-          <p className="tenue">
-            Del {fechaCorta(viaje.inicio)} al {fechaCorta(viaje.fin, true)}
-          </p>
-        </div>
-      </div>
+      {etapa.etapa === 'durante' && diaDeHoy ? (
+        <PortadaDia viaje={viaje} fecha={hoy} />
+      ) : (
+        <>
+          <h1>Hoy</h1>
+          <div className="tarjeta portada">
+            <div className="sello" aria-hidden="true">
+              <span className="sello-numero">{etapa.etapa === 'antes' ? etapa.faltan : etapa.etapa === 'durante' ? etapa.dia : '終'}</span>
+              <span className="sello-unidad">
+                {etapa.etapa === 'antes' ? (etapa.faltan === 1 ? 'día' : 'días') : etapa.etapa === 'durante' ? `de ${etapa.total}` : 'fin'}
+              </span>
+            </div>
+            <div className="portada-texto">
+              <p className="portada-titulo">
+                {etapa.etapa === 'antes' && `Faltan ${etapa.faltan} ${etapa.faltan === 1 ? 'día' : 'días'}`}
+                {etapa.etapa === 'durante' && `Día ${etapa.dia} de ${etapa.total}, ${fechaCorta(hoy)}`}
+                {etapa.etapa === 'despues' && 'El viaje terminó'}
+              </p>
+              <p className="tenue">
+                Del {fechaCorta(viaje.inicio)} al {fechaCorta(viaje.fin, true)}
+              </p>
+            </div>
+          </div>
+        </>
+      )}
+
+      {diaDeHoy && (() => {
+        const hhmm = horaEn(ahora)
+        const { actual, proximoTraslado } = momentoDelDia(diaDeHoy.actividades, hhmm)
+        const t = proximoTraslado?.traslado
+        const destino = lugarPorId(viaje, t?.hasta)
+        const origen = lugarPorId(viaje, t?.desde)
+        const lista = [...(actual ? [actual] : []), ...principales(diaDeHoy.actividades).filter((x) => x.inicio > hhmm)].slice(0, 3)
+        return (
+          <>
+            {proximoTraslado && t && (
+              <section className="letrero" aria-label={proximoTraslado === actual ? 'Traslado en curso' : 'Próximo traslado'}>
+                <div className="letrero-cabeza">
+                  <span>{proximoTraslado === actual ? 'Traslado en curso' : 'Próximo traslado'}</span>
+                  <span className="tenue chico">
+                    {proximoTraslado === actual ? 'Empezó a las ' : 'Sale a las '}
+                    <strong>{proximoTraslado.inicio}</strong>
+                  </span>
+                </div>
+                <LetreroTraslado viaje={viaje} actividad={proximoTraslado} />
+                <div className="letrero-acciones">
+                  <Link className="boton" to={`/actividad/${proximoTraslado.id}`}>Ver tramos</Link>
+                  {destino && (
+                    <a className="boton contorno" href={comoLlegar({ texto: destino.consulta }, { origen: origen && { texto: origen.consulta } })} target="_blank" rel="noopener noreferrer">
+                      <Icono nombre="pin" tam={18} />
+                      Google Maps
+                    </a>
+                  )}
+                </div>
+              </section>
+            )}
+            <h2 style={{ marginTop: '1.75rem' }}>Lo que sigue</h2>
+            {lista.length ? (
+              <ol className="sigue">
+                {lista.map((x) => (
+                  <li key={x.id}>
+                    <span className="hora">{x.inicio}</span>
+                    <span>
+                      {x === actual && <><span className="chip-ahora">Ahora</span> </>}
+                      <Link to={`/actividad/${x.id}`}>{x.titulo}</Link>
+                    </span>
+                  </li>
+                ))}
+              </ol>
+            ) : (
+              <p className="tenue">No queda nada más en el plan de hoy.</p>
+            )}
+            <Link className="enlace-flecha" to={`/dias/${diaDeHoy.fecha}`}>
+              Ver el día completo
+              <Icono nombre="derecha" tam={18} />
+            </Link>
+          </>
+        )
+      })()}
 
       {hotel && estancia && (
-        <div className="tarjeta">
-          <h2>🏨 Esta noche</h2>
-          <p><strong>{hotel.nombre}</strong></p>
-          {estancia.desde === hoy && hotel.checkIn && <p>Check-in desde las {hotel.checkIn}</p>}
-          {hotel.direccionJa && (
-            <div className="acciones">
-              <button className="boton" onClick={() => setTaxi(hotel)}>🚕 Tarjeta para el taxista</button>
+        <section className="noche" aria-label="Esta noche">
+          <div className="noche-fila">
+            <Icono nombre="cama" tam={28} />
+            <div>
+              <p className="tenue chico">Esta noche dormimos en</p>
+              <p><Link to="/hoteles" className="momento-enlace">{hotel.nombre}</Link></p>
+              {estancia.desde === hoy && hotel.checkIn && <p className="chico">Check-in desde las {hotel.checkIn}</p>}
             </div>
+          </div>
+          {hotel.direccionJa && (
+            <button className="boton" onClick={() => setTaxi(hotel)}>
+              <Icono nombre="taxi" />
+              Mostrar dirección al taxista
+            </button>
           )}
-          <Link to="/hoteles">Ver hoteles</Link>
-        </div>
+        </section>
       )}
       {(() => {
         const sale = viaje.estancias.find((e) => e.hasta === hoy)
         const h = sale && hotelPorId(viaje, sale.hotel)
         return h && h.checkOut ? (
           <div className="tarjeta">
-            <p>🧳 Check-out de <strong>{h.nombre}</strong> hasta las <strong>{h.checkOut}</strong></p>
+            <p><Icono nombre="maleta" /> Check-out de <strong>{h.nombre}</strong> hasta las <strong>{h.checkOut}</strong></p>
           </div>
         ) : null
       })()}
 
       {deHoy.length > 0 && (
         <div className="tarjeta">
-          <h2>🎫 Reservas de hoy</h2>
+          <h2>Reservas de hoy</h2>
           <ul className="lista-limpia">
             {deHoy.map((r) => (
               <li key={r.id}>
@@ -110,7 +180,7 @@ export function Hoy({ viaje }: { viaje: DatosPublicados }) {
 
       {atencion.length > 0 && (
         <div className="tarjeta">
-          <h2>{enViaje ? `⚠️ Sin reservar (próximos ${DIAS_ADELANTE} días)` : '⏰ Reservas con fecha límite cerca'}</h2>
+          <h2>{enViaje ? `Sin reservar para los próximos ${DIAS_ADELANTE} días` : 'Reservas con fecha límite cerca'}</h2>
           <ul className="lista-limpia">
             {atencion.slice(0, 5).map((r) => (
               <li key={r.id}>
@@ -133,12 +203,39 @@ export function Hoy({ viaje }: { viaje: DatosPublicados }) {
 
       <div className="tarjeta">
         <p>
-          {viaje.dias.length} días · {actividades.length} actividades · {viaje.reservas.length} reservas
+          {viaje.dias.length} días, {actividades.length} actividades y {viaje.reservas.length} reservas
         </p>
         <p className="tenue">Datos actualizados el {generado} (hora de Lima).</p>
       </div>
-      <p className="tenue chico">El plan del día (qué toca ahora y el próximo traslado) llega en la fase F3.</p>
       {taxi && <TarjetaTaxi hotel={taxi} alCerrar={() => setTaxi(null)} />}
     </section>
+  )
+}
+
+/** Portada de Hoy durante el viaje: la fecha en grande y el viaje como una línea con un punto por día. */
+function PortadaDia({ viaje, fecha }: { viaje: Viaje; fecha: string }) {
+  const { semana, fecha: texto } = fechaLarga(fecha)
+  const i = viaje.dias.findIndex((d) => d.fecha === fecha)
+  const dia = viaje.dias[i]
+  return (
+    <header className="portada-dia">
+      <h1>
+        {semana}
+        <br />
+        {texto}
+      </h1>
+      {dia?.resumen && <p className="resumen">{dia.resumen}</p>}
+      <div className="linea-viaje">
+        <ol className="linea-viaje-puntos" aria-label={`Día ${i + 1} de ${viaje.dias.length}`}>
+          {viaje.dias.map((d, j) => (
+            <li key={d.fecha} className={j < i ? 'pasado' : j === i ? 'hoy' : undefined} />
+          ))}
+        </ol>
+        <div className="linea-viaje-texto">
+          <span>Día {i + 1} de {viaje.dias.length}</span>
+          <span>Último día: {fechaCorta(viaje.fin)}</span>
+        </div>
+      </div>
+    </header>
   )
 }
