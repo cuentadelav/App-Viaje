@@ -101,12 +101,6 @@ export function Dia({ viaje }: { viaje: Viaje }) {
           )
         })}
       </ol>
-      <p>
-        <Link className="enlace-flecha" to="/comer">
-          Dónde comer, día por día
-          <Icono nombre="derecha" tam={18} />
-        </Link>
-      </p>
     </section>
   )
 }

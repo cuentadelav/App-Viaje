@@ -88,7 +88,7 @@ p { margin: 0.35rem 0; }
 
 .pestanas {
   position: fixed; bottom: 0; left: 0; right: 0; z-index: 3;
-  display: grid; grid-template-columns: repeat(5, 1fr);
+  display: grid; grid-template-columns: repeat(6, minmax(0, 1fr));
   height: calc(var(--nav) + env(safe-area-inset-bottom));
   padding-bottom: env(safe-area-inset-bottom);
   background: var(--superficie); border-top: 1px solid var(--borde);

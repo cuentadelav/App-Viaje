@@ -23,6 +23,7 @@ interface Props {
 const PESTANAS: { a: string; icono: NombreIcono; texto: string }[] = [
   { a: '/hoy', icono: 'hoy', texto: 'Hoy' },
   { a: '/dias', icono: 'dias', texto: 'Días' },
+  { a: '/comer', icono: 'comida', texto: 'Comer' },
   { a: '/mapa', icono: 'mapa', texto: 'Mapa' },
   { a: '/reservas', icono: 'reservas', texto: 'Reservas' },
   { a: '/mas', icono: 'mas', texto: 'Más' },
@@ -85,6 +86,6 @@ export function Marco({ viaje, alOlvidarClave }: Props) {
 /** Pestaña a la que pertenece una ruta interna (para dejarla marcada). */
 function seccionDe(ruta: string): string {
   if (ruta === '/hoteles') return '/reservas'
-  if (/^\/(dias|actividad|estacion|comer)(\/|$)/.test(ruta)) return '/dias'
+  if (/^\/(dias|actividad|estacion)(\/|$)/.test(ruta)) return '/dias'
   return ruta
 }

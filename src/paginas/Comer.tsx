@@ -7,7 +7,6 @@ import { ChipsEtiquetas } from '../componentes/Transporte'
 export function Comer({ viaje }: { viaje: Viaje }) {
   return (
     <section className="pagina">
-      <nav className="nav-dias"><Link to="/dias">‹ Itinerario</Link></nav>
       <h1>Dónde comer</h1>
       {viaje.dias.map((d) => {
         const comidas = d.actividades.filter((a) => a.tipos.includes('Comida'))

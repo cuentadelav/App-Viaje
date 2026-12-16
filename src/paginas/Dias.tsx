@@ -11,7 +11,6 @@ export function Dias({ viaje }: { viaje: Viaje }) {
   return (
     <section className="pagina">
       <h1>Itinerario</h1>
-      <p><Link className="enlace-flecha" to="/comer">Dónde comer, día por día</Link></p>
       <ol className="lista-dias">
         {viaje.dias.map((d, i) => {
           const acts = principales(d.actividades)
